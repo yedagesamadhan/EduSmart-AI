@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnyzer - AI Smart Study Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 p-2 rounded-xl text-white font-black text-xl shadow-lg shadow-indigo-500/30">🧠</div>
+            <div>
+                <h1 class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">Learnyzer</h1>
+                <p class="text-xs text-slate-400">Study Smarter, Learn Faster, Achieve More</p>
+            </div>
+        </div>
+        <div id="backend-status" class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="status-text">Flask Backend Connected</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+        <!-- Sidebar Navigation -->
+        <nav class="md:col-span-1 flex flex-col gap-2">
+            <button onclick="switchTab('home')" id="btn-home" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">🏠 Overview</button>
+            <button onclick="switchTab('chat')" id="btn-chat" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition text-slate-400 hover:bg-slate-900 hover:text-slate-200">💬 AI Study Chatbot</button>
+            <button onclick="switchTab('summarizer')" id="btn-summarizer" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition text-slate-400 hover:bg-slate-900 hover:text-slate-200">📄 PDF Summarizer</button>
+            <button onclick="switchTab('quiz')" id="btn-quiz" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition text-slate-400 hover:bg-slate-900 hover:text-slate-200">❓ AI Quiz Generator</button>
+            <button onclick="switchTab('progress')" id="btn-progress" class="tab-btn flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition text-slate-400 hover:bg-slate-900 hover:text-slate-200">📈 Progress Dashboard</button>
+        </nav>
+
+        <!-- Dynamic Content Area -->
+        <section class="md:col-span-3 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 shadow-xl backdrop-blur relative overflow-hidden flex flex-col">
+            
+            <!-- HOME TAB -->
+            <div id="tab-home" class="tab-content flex flex-col gap-6">
+                <div class="bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-slate-900 border border-indigo-500/30 p-8 rounded-2xl">
+                    <h2 class="text-3xl font-black mb-3">Welcome to Learnyzer 🚀</h2>
+                    <p class="text-slate-300 max-w-2xl leading-relaxed mb-6">Your personal AI-powered study hub. Solve doubts instantly, summarize study notes and PDFs, test your knowledge with smart quizzes, and monitor your progress in real time.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="switchTab('chat')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition">Ask a Doubt</button>
+                        <button onclick="switchTab('summarizer')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-5 py-2.5 rounded-xl font-bold text-sm transition">Upload PDF Notes</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+                        <div class="text-indigo-400 font-bold text-lg mb-1">Step-by-Step AI</div>
+                        <p class="text-xs text-slate-400">Clear explanations tailored to your learning pace.</p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+                        <div class="text-cyan-400 font-bold text-lg mb-1">Smart Summaries</div>
+                        <p class="text-xs text-slate-400">Instant bullet-point revision sheets from any PDF.</p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+                        <div class="text-emerald-400 font-bold text-lg mb-1">Active Recall</div>
+                        <p class="text-xs text-slate-400">Dynamic quizzes with detailed explanations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHATBOT TAB -->
+            <div id="tab-chat" class="tab-content hidden flex-col flex-1 h-[600px]">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2">💬 AI Study Chatbot</h2>
+                <div id="chat-messages" class="flex-1 overflow-y-auto pr-2 space-y-4 mb-4 border border-slate-800 bg-slate-950/50 p-4 rounded-xl">
+                    <div class="bg-indigo-950/40 border border-indigo-500/30 p-4 rounded-xl text-slate-200 max-w-[85%]">
+                        👋 Hi! I'm your Learnyzer AI tutor. What topic or question are you studying today?
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Ask a study question (e.g., Explain photosynthesis step-by-step)..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') sendChatMessage()">
+                    <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition">Send</button>
+                </div>
+            </div>
+
+            <!-- SUMMARIZER TAB -->
+            <div id="tab-summarizer" class="tab-content hidden flex-col gap-4">
+                <h2 class="text-xl font-bold mb-2">📄 PDF & Notes Summarizer</h2>
+                <p class="text-xs text-slate-400 mb-2">Upload a study `.pdf` or `.txt` file, or paste your text below.</p>
+                <div class="flex gap-4 items-center">
+                    <input type="file" id="study-file" accept=".pdf,.txt" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-2">
+                    <button onclick="uploadAndSummarize()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition whitespace-nowrap">Summarize</button>
+                </div>
+                <textarea id="study-text-input" rows="4" placeholder="Or paste your chapter notes here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div id="summary-output" class="hidden flex-col gap-3 bg-slate-950/60 border border-slate-800 p-5 rounded-xl max-h-[350px] overflow-y-auto">
+                    <h3 class="font-bold text-indigo-400">Generated Revision Notes:</h3>
+                    <div id="summary-text-body" class="text-sm leading-relaxed text-slate-300"></div>
+                </div>
+            </div>
+
+            <!-- QUIZ TAB -->
+            <div id="tab-quiz" class="tab-content hidden flex-col gap-4">
+                <h2 class="text-xl font-bold mb-2">❓ AI Quiz Generator</h2>
+                <div id="quiz-setup" class="flex flex-col gap-4">
+                    <input type="text" id="quiz-topic" placeholder="Enter topic or paste notes for the quiz..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500">
+                    <div class="flex gap-4">
+                        <select id="quiz-difficulty" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                        <button onclick="generateQuiz()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex-1">Generate Quiz</button>
+                    </div>
+                </div>
+                <div id="quiz-container" class="hidden flex-col gap-4"></div>
+            </div>
+
+            <!-- PROGRESS TAB -->
+            <div id="tab-progress" class="tab-content hidden flex-col gap-4">
+                <h2 class="text-xl font-bold mb-2">📈 Learning Progress Dashboard</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
+                        <div class="text-xs text-slate-400">Total Quizzes Taken</div>
+                        <div id="stat-total" class="text-2xl font-black text-indigo-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
+                        <div class="text-xs text-slate-400">Average Score</div>
+                        <div id="stat-avg" class="text-2xl font-black text-cyan-400 mt-1">0%</div>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
+                        <div class="text-xs text-slate-400">Status</div>
+                        <div class="text-2xl font-black text-emerald-400 mt-1">Active</div>
+                    </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl h-[300px]">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        let chatHistory = [];
+        let currentQuizData = null;
+        let progressChartInstance = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-600/30');
+                el.classList.add('text-slate-400', 'hover:bg-slate-900', 'hover:text-slate-200');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-600/30');
+            activeBtn.classList.remove('text-slate-400', 'hover:bg-slate-900', 'hover:text-slate-200');
+
+            if (tabId === 'progress') loadProgressData();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const container = document.getElementById('chat-messages');
+            container.innerHTML += `<div class="bg-indigo-600 text-white p-4 rounded-xl max-w-[85%] ml-auto">${msg}</div>`;
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            chatHistory.push({ role: 'user', text: msg });
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg, history: chatHistory })
+                });
+                const data = await res.json();
+                const reply = data.reply || data.error || 'Error generating response.';
+                chatHistory.push({ role: 'model', text: reply });
+                container.innerHTML += `<div class="bg-slate-900 border border-slate-800 p-4 rounded-xl max-w-[85%]">${marked.parse(reply)}</div>`;
+                container.scrollTop = container.scrollHeight;
+            } catch (e) {
+                container.innerHTML += `<div class="bg-red-950/40 border border-red-500/30 p-4 rounded-xl max-w-[85%] text-red-300">Connection error with backend.</div>`;
+            }
+        }
+
+        async function uploadAndSummarize() {
+            const fileInput = document.getElementById('study-file');
+            const textInput = document.getElementById('study-text-input').value.trim();
+            const outputBox = document.getElementById('summary-output');
+            const bodyBox = document.getElementById('summary-text-body');
+
+            const formData = new FormData();
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            } else if (textInput) {
+                formData.append('text', textInput);
+            } else {
+                alert('Please upload a PDF/TXT file or paste text.');
+                return;
+            }
+
+            outputBox.classList.remove('hidden');
+            bodyBox.innerHTML = 'Analyzing notes with Gemini AI...';
+
+            try {
+                const res = await fetch('/api/summarize', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.summary) {
+                    bodyBox.innerHTML = marked.parse(data.summary);
+                } else {
+                    bodyBox.innerHTML = `<span class="text-red-400">${data.error || 'Failed to summarize.'}</span>`;
+                }
+            } catch (e) {
+                bodyBox.innerHTML = `<span class="text-red-400">Failed to connect to backend server.</span>`;
+            }
+        }
+
+        async function generateQuiz() {
+            const topic = document.getElementById('quiz-topic').value.trim();
+            const difficulty = document.getElementById('quiz-difficulty').value;
+            const container = document.getElementById('quiz-container');
+
+            if (!topic) {
+                alert('Please enter a topic or notes.');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            container.innerHTML = '<div class="text-slate-400 p-4">Generating smart quiz questions with Gemini...</div>';
+
+            try {
+                const res = await fetch('/api/quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, difficulty, num_questions: 5 })
+                });
+                const quiz = await res.json();
+                if (quiz.questions) {
+                    currentQuizData = quiz;
+                    renderQuiz(quiz);
+                } else {
+                    container.innerHTML = `<div class="text-red-400 p-4">${quiz.error || 'Failed to generate quiz.'}</div>`;
+                }
+            } catch (e) {
+                container.innerHTML = `<div class="text-red-400 p-4">Error connecting to backend server.</div>`;
+            }
+        }
+
+        function renderQuiz(quiz) {
+            const container = document.getElementById('quiz-container');
+            let html = `<div class="font-bold text-lg text-indigo-400 mb-2">Quiz: ${quiz.topic} (${quiz.difficulty})</div>`;
+            quiz.questions.forEach((q, qIdx) => {
+                html += `<div class="bg-slate-950 border border-slate-800 p-4 rounded-xl mb-4">
+                    <div class="font-semibold text-sm mb-3">Q${qIdx+1}. ${q.question}</div>
+                    <div class="flex flex-col gap-2">`;
+                q.options.forEach((opt, oIdx) => {
+                    html += `<label class="flex items-center gap-2 text-sm bg-slate-900 p-2.5 rounded-lg border border-slate-800 cursor-pointer hover:border-indigo-500">
+                        <input type="radio" name="q-${qIdx}" value="${oIdx}" class="text-indigo-600">
+                        <span>${opt}</span>
+                    </label>`;
+                });
+                html += `</div></div>`;
+            });
+            html += `<button onclick="submitQuiz()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-indigo-600/30 transition">Submit Quiz</button>`;
+            container.innerHTML = html;
+        }
+
+        async function submitQuiz() {
+            if (!currentQuizData) return;
+            let score = 0;
+            const total = currentQuizData.questions.length;
+
+            currentQuizData.questions.forEach((q, qIdx) => {
+                const selected = document.querySelector(`input[name="q-${qIdx}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct_index) {
+                    score++;
+                }
+            });
+
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `<div class="bg-indigo-950/40 border border-indigo-500/30 p-6 rounded-xl text-center">
+                <div class="text-2xl font-black mb-2">Quiz Completed! 🎉</div>
+                <div class="text-lg text-indigo-300 mb-4">Your Score: ${score} / ${total} (${Math.round((score/total)*100)}%)</div>
+                <button onclick="document.getElementById('quiz-setup').classList.remove('hidden'); document.getElementById('quiz-container').classList.add('hidden');" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-bold text-sm">Take Another Quiz</button>
+            </div>`;
+
+            // Save progress
+            try {
+                await fetch('/api/progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: 'guest_student', topic: currentQuizData.topic, difficulty: currentQuizData.difficulty, score, total })
+                });
+            } catch (e) {}
+        }
+
+        async function loadProgressData() {
+            try {
+                const res = await fetch('/api/progress?user_id=guest_student');
+                const data = await res.json();
+                const attempts = data.attempts || [];
+
+                document.getElementById('stat-total').innerText = attempts.length;
+                if (attempts.length > 0) {
+                    const avg = Math.round(attempts.reduce((acc, curr) => acc + curr.percentage, 0) / attempts.length);
+                    document.getElementById('stat-avg').innerText = avg + '%';
+                }
+
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                if (progressChartInstance) progressChartInstance.destroy();
+
+                progressChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: attempts.map((_, i) => `Quiz #${i+1}`),
+                        datasets: [{
+                            label: 'Score Percentage (%)',
+                            data: attempts.map(a => a.percentage),
+                            borderColor: '#818cf8',
+                            backgroundColor: 'rgba(129, 140, 248, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 0, max: 100, grid: { color: '#1e293b' } },
+                            x: { grid: { color: '#1e293b' } }
+                        }
+                    }
+                });
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
